@@ -1,53 +1,15 @@
 /* ================================================================
-   LIGHTBOX — klik foto yang gantung di "jemuran" buat lihat
-   versi lebih besarnya.
-================================================================= */
-const hangPhotos      = document.querySelectorAll('.hang-photo img');
-const lightboxOverlay = document.getElementById('lightboxOverlay');
-const lightboxImg     = document.getElementById('lightboxImg');
-const lightboxClose   = document.getElementById('lightboxClose');
-
-hangPhotos.forEach((img) => {
-  img.addEventListener('click', () => {
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightboxOverlay.classList.add('open');
-  });
-});
-
-function closeLightbox(){
-  lightboxOverlay.classList.remove('open');
-}
-
-lightboxClose.addEventListener('click', closeLightbox);
-
-lightboxOverlay.addEventListener('click', (e) => {
-  if (e.target === lightboxOverlay) closeLightbox();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && lightboxOverlay.classList.contains('open')) closeLightbox();
-});
-
-/* ================================================================
-   AUTO-SCROLL PELAN buat kontainer "10 reasons" (.reasons-list)
+   LIGHTBOX + AUTO-SCROLL — reasons.html only
    -----------------------------------------------------------
-   // Slow, continuous auto-scroll (like movie credits).
-
-   KENAPA DIPERBAIKI / WHY THE FIX:
-   Browser sering membulatkan `scrollTop` ke angka bulat, jadi
-   `scrollTop += 0.35` bisa dianggap +0 dan scroll-nya "diam".
-   Sekarang posisi disimpan sendiri di variabel desimal (`pos`),
-   lalu baru diterapkan ke scrollTop. Kecepatan juga pakai waktu
-   (px per detik), jadi sama di layar 60Hz maupun 120Hz.
-   // Keep a float position in JS, apply it to scrollTop; speed is
-   // time-based so it is identical on 60Hz and 120Hz screens.
-
-   EDIT DI SINI kalau mau ubah kecepatan / pengaturan lain.
+   Situs ini tidak reload halaman waktu pindah page (lihat
+   js/script.js), jadi semua wiring-nya dibungkus dalam initReasons()
+   dan dipanggil ulang tiap kali markup reasons dipasang.
+   Auto-scroll yang lama dibatalkan dulu supaya tidak dobel.
 ================================================================= */
-const reasonsBox = document.getElementById('reasonsBox');
+(function(){
+  window.HBDT = window.HBDT || {};
+  const HBDT = window.HBDT;
 
-if (reasonsBox){
   // <!-- GANTI DI SINI --> kecepatan scroll (px per detik). Kecil = pelan.
   const SCROLL_SPEED_PX_PER_SEC = 22;
   // <!-- GANTI DI SINI --> jeda (ms) saat sampai bawah sebelum balik ke atas
@@ -55,44 +17,92 @@ if (reasonsBox){
   // <!-- GANTI DI SINI --> jeda (ms) sebelum lanjut scroll setelah user interaksi
   const RESUME_DELAY_MS = 2500;
 
-  // Hormati pengaturan "reduce motion" dari perangkat
-  // // Respect the user's reduced-motion setting
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rafId = null;
+  let resumeTimeout = null;
+  let escapeBound = false;
 
-  if (!prefersReducedMotion){
+  function initLightbox(){
+    const overlay      = document.getElementById('lightboxOverlay');
+    const lightboxImg  = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    if (!overlay || !lightboxImg) return;
+
+    document.querySelectorAll('.hang-photo img').forEach(function(img){
+      img.addEventListener('click', function(){
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt || 'reason photo';
+        overlay.classList.add('open');
+      });
+    });
+
+    if (lightboxClose){
+      lightboxClose.addEventListener('click', function(){
+        overlay.classList.remove('open');
+      });
+    }
+
+    overlay.addEventListener('click', function(ev){
+      if (ev.target === overlay) overlay.classList.remove('open');
+    });
+
+    if (!escapeBound){
+      escapeBound = true;
+      document.addEventListener('keydown', function(ev){
+        if (ev.key !== 'Escape') return;
+        const box = document.getElementById('lightboxOverlay');
+        if (box && box.classList.contains('open')) box.classList.remove('open');
+      });
+    }
+  }
+
+  /* Auto-scroll pelan buat kontainer "10 reasons" (.reasons-list)
+     // Slow, continuous auto-scroll (like movie credits).
+
+     KENAPA PAKAI VARIABEL `pos` / WHY A FLOAT POSITION:
+     Browser membulatkan `scrollTop`, jadi `scrollTop += 0.35` bisa
+     dianggap +0 dan scroll-nya diam. Posisi disimpan desimal di `pos`
+     lalu baru diterapkan ke scrollTop. Kecepatan pakai waktu (px per
+     detik), jadi sama di layar 60Hz maupun 120Hz. */
+  function initAutoScroll(){
+    const reasonsBox = document.getElementById('reasonsBox');
+    if (!reasonsBox) return;
+
+    // Hormati pengaturan "reduce motion" dari perangkat
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let pos = reasonsBox.scrollTop;   // posisi desimal / float position
     let lastTime = null;              // timestamp frame sebelumnya
     let isPaused = false;             // lagi di-pause karena interaksi?
     let isHolding = false;            // lagi nahan di dasar (end pause)?
-    let resumeTimeout = null;
 
     // Pause saat user interaksi, lanjut lagi setelah dianggurin
-    // // Pause on user interaction, resume after idle
     function pauseAutoScroll(){
       isPaused = true;
       clearTimeout(resumeTimeout);
-      resumeTimeout = setTimeout(() => {
+      resumeTimeout = setTimeout(function(){
         pos = reasonsBox.scrollTop;   // sinkron ke posisi terakhir user
         lastTime = null;
         isPaused = false;
       }, RESUME_DELAY_MS);
     }
 
-    ['mouseenter', 'touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(evt => {
+    ['mouseenter', 'touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function(evt){
       reasonsBox.addEventListener(evt, pauseAutoScroll, { passive: true });
     });
 
     // Kalau user drag scrollbar / scroll manual, ikuti posisinya
-    // // If the user scrolls manually, follow their position
-    reasonsBox.addEventListener('scroll', () => {
+    reasonsBox.addEventListener('scroll', function(){
       if (isPaused) pos = reasonsBox.scrollTop;
     }, { passive: true });
 
-    // Berhenti kalau tab disembunyikan (hemat baterai)
-    // // Stop timing when tab is hidden
-    document.addEventListener('visibilitychange', () => { lastTime = null; });
-
     function autoScrollStep(now){
+      // halaman sudah diganti? hentikan loop-nya
+      if (!document.body.contains(reasonsBox)){
+        rafId = null;
+        return;
+      }
+
       if (lastTime === null) lastTime = now;
       const dt = Math.min((now - lastTime) / 1000, 0.1); // detik, dibatasi
       lastTime = now;
@@ -104,10 +114,9 @@ if (reasonsBox){
         reasonsBox.scrollTop = pos;
 
         // Sampai dasar: tahan sebentar, lalu balik ke atas
-        // // Reached the bottom: hold, then loop back to the top
         if (pos >= maxScroll - 1){
           isHolding = true;
-          setTimeout(() => {
+          setTimeout(function(){
             pos = 0;
             reasonsBox.scrollTop = 0;
             lastTime = null;
@@ -115,9 +124,23 @@ if (reasonsBox){
           }, END_PAUSE_MS);
         }
       }
-      requestAnimationFrame(autoScrollStep);
+      rafId = requestAnimationFrame(autoScrollStep);
     }
 
-    requestAnimationFrame(autoScrollStep);
+    rafId = requestAnimationFrame(autoScrollStep);
   }
-}
+
+  HBDT.initReasons = function initReasons(){
+    // matikan dulu yang lama, biar tidak ada loop/animasi dobel
+    if (rafId !== null){
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    clearTimeout(resumeTimeout);
+
+    initLightbox();
+    initAutoScroll();
+  };
+
+  HBDT.initReasons();
+})();

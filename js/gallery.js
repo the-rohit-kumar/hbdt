@@ -3,6 +3,13 @@
    -----------------------------------------------------------
    EDIT DI SINI: ganti "src" dan "caption" tiap foto di array
    `photos` di bawah ini.
+
+   Kenapa semua wiring ada di dalam initGallery()?
+   // Why is everything inside initGallery()?
+   Situs ini tidak reload halaman waktu pindah page — isinya diganti
+   (lihat js/script.js). Jadi initGallery() dipanggil ulang tiap kali
+   markup slideshow dipasang, dan event-nya dipasang lagi ke elemen
+   yang baru. Karena elemennya baru, listener lama otomatis hilang.
 ================================================================= */
 const photos = [
   {
@@ -23,98 +30,139 @@ const photos = [
   }
 ];
 
-const photoEl    = document.getElementById('currentPhoto');
-const captionEl  = document.getElementById('currentCaption');
-const counterEl  = document.getElementById('counter');
-const polaroidEl = document.getElementById('polaroid');
-const dotsWrap   = document.getElementById('dots');
-const prevBtn    = document.getElementById('prevBtn');
-const nextBtn    = document.getElementById('nextBtn');
-const photoStage = document.getElementById('photoStage');
+(function(){
+  window.HBDT = window.HBDT || {};
+  const HBDT = window.HBDT;
 
-let currentIndex = 0;
-let isAnimating  = false;
+  const tilts = ['-3deg', '2deg', '-1.5deg', '3deg'];
 
-const tilts = ['-3deg', '2deg', '-1.5deg', '3deg'];
+  let currentIndex = 0;
+  let isAnimating  = false;
+  let slideTimer   = null;
+  let keysBound    = false;
+  let touchStartX  = 0;
 
-function renderSlide(newIndex){
-  if (isAnimating || newIndex === currentIndex) return;
-  isAnimating = true;
-
-  photoEl.classList.add('is-transitioning');
-  captionEl.classList.add('is-transitioning');
-
-  setTimeout(() => {
-    currentIndex = newIndex;
-    const data = photos[currentIndex];
-
-    photoEl.src = data.src;
-    photoEl.alt = "memory " + (currentIndex + 1);
-    captionEl.textContent = data.caption;
-    counterEl.textContent = `photo ${currentIndex + 1} of ${photos.length}`;
-    polaroidEl.style.setProperty('--tilt', tilts[currentIndex % tilts.length]);
-
-    dotsWrap.querySelectorAll('.dot').forEach((dot, i) => {
-      dot.classList.toggle('active', i === currentIndex);
-    });
-
-    requestAnimationFrame(() => {
-      photoEl.classList.remove('is-transitioning');
-      captionEl.classList.remove('is-transitioning');
-      isAnimating = false;
-    });
-  }, 400);
-}
-
-function goNext(){
-  renderSlide((currentIndex + 1) % photos.length);
-}
-
-function goPrev(){
-  renderSlide((currentIndex - 1 + photos.length) % photos.length);
-}
-
-nextBtn.addEventListener('click', goNext);
-prevBtn.addEventListener('click', goPrev);
-
-dotsWrap.querySelectorAll('.dot').forEach((dot) => {
-  dot.addEventListener('click', () => {
-    renderSlide(parseInt(dot.dataset.index, 10));
-  });
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') goNext();
-  if (e.key === 'ArrowLeft')  goPrev();
-});
-
-let touchStartX = 0;
-photoStage.addEventListener('touchstart', (e) => {
-  touchStartX = e.changedTouches[0].screenX;
-}, { passive: true });
-
-photoStage.addEventListener('touchend', (e) => {
-  const touchEndX = e.changedTouches[0].screenX;
-  const delta = touchEndX - touchStartX;
-  if (Math.abs(delta) > 40){
-    if (delta < 0) goNext();
-    else goPrev();
+  function els(){
+    return {
+      photo:    document.getElementById('currentPhoto'),
+      caption:  document.getElementById('currentCaption'),
+      counter:  document.getElementById('counter'),
+      polaroid: document.getElementById('polaroid'),
+      dots:     document.getElementById('dots'),
+      prev:     document.getElementById('prevBtn'),
+      next:     document.getElementById('nextBtn'),
+      stage:    document.getElementById('photoStage')
+    };
   }
-}, { passive: true });
 
-polaroidEl.addEventListener('click', (e) => {
-  const rect = polaroidEl.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
+  /* Gambar slide tanpa animasi (dipakai saat baru masuk halaman). */
+  function paint(index){
+    const e = els();
+    if (!e.photo || !photos[index]) return;
 
-  const heart = document.createElement('span');
-  heart.className = 'mini-heart';
-  heart.textContent = ['💖','💕','✨','🩷'][Math.floor(Math.random() * 4)];
-  heart.style.left = x + 'px';
-  heart.style.top  = y + 'px';
-  polaroidEl.appendChild(heart);
+    const data = photos[index];
+    e.photo.src = data.src;
+    e.photo.alt = 'memory ' + (index + 1);
 
-  setTimeout(() => heart.remove(), 1000);
-});
+    if (e.caption) e.caption.textContent = data.caption;
+    if (e.counter) e.counter.textContent = 'photo ' + (index + 1) + ' of ' + photos.length;
+    if (e.polaroid) e.polaroid.style.setProperty('--tilt', tilts[index % tilts.length]);
 
-polaroidEl.style.setProperty('--tilt', tilts[0]);
+    if (e.dots){
+      e.dots.querySelectorAll('.dot').forEach(function(dot, i){
+        dot.classList.toggle('active', i === index);
+      });
+    }
+  }
+
+  function renderSlide(newIndex){
+    const e = els();
+    if (!e.photo || !photos[newIndex] || isAnimating || newIndex === currentIndex) return;
+
+    isAnimating = true;
+    e.photo.classList.add('is-transitioning');
+    if (e.caption) e.caption.classList.add('is-transitioning');
+
+    clearTimeout(slideTimer);
+    slideTimer = setTimeout(function(){
+      currentIndex = newIndex;
+      paint(currentIndex);
+
+      const now = els();
+      if (now.photo) now.photo.classList.remove('is-transitioning');
+      if (now.caption) now.caption.classList.remove('is-transitioning');
+      isAnimating = false;
+    }, 400);
+  }
+
+  function goNext(){
+    renderSlide((currentIndex + 1) % photos.length);
+  }
+
+  function goPrev(){
+    renderSlide((currentIndex - 1 + photos.length) % photos.length);
+  }
+
+  HBDT.initGallery = function initGallery(){
+    clearTimeout(slideTimer);
+    isAnimating = false;
+
+    const e = els();
+    if (!e.photo) return;                 // bukan halaman gallery
+
+    if (currentIndex >= photos.length) currentIndex = 0;
+    paint(currentIndex);                  // tampilkan slide terakhir yang dilihat
+
+    if (e.next) e.next.addEventListener('click', goNext);
+    if (e.prev) e.prev.addEventListener('click', goPrev);
+
+    if (e.dots){
+      e.dots.querySelectorAll('.dot').forEach(function(dot){
+        dot.addEventListener('click', function(){
+          renderSlide(parseInt(dot.dataset.index, 10));
+        });
+      });
+    }
+
+    if (e.stage){
+      e.stage.addEventListener('touchstart', function(ev){
+        touchStartX = ev.changedTouches[0].screenX;
+      }, { passive: true });
+
+      e.stage.addEventListener('touchend', function(ev){
+        const delta = ev.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(delta) > 40){
+          if (delta < 0) goNext();
+          else goPrev();
+        }
+      }, { passive: true });
+    }
+
+    if (e.polaroid){
+      e.polaroid.addEventListener('click', function(ev){
+        const rect = e.polaroid.getBoundingClientRect();
+
+        const heart = document.createElement('span');
+        heart.className = 'mini-heart';
+        heart.textContent = ['💖', '💕', '✨', '🩷'][Math.floor(Math.random() * 4)];
+        heart.style.left = (ev.clientX - rect.left) + 'px';
+        heart.style.top  = (ev.clientY - rect.top) + 'px';
+        e.polaroid.appendChild(heart);
+
+        setTimeout(function(){ heart.remove(); }, 1000);
+      });
+    }
+
+    // keyboard: dipasang sekali saja, aktif hanya kalau slideshow ada
+    if (!keysBound){
+      keysBound = true;
+      document.addEventListener('keydown', function(ev){
+        if (!document.getElementById('polaroid')) return;
+        if (ev.key === 'ArrowRight') goNext();
+        if (ev.key === 'ArrowLeft')  goPrev();
+      });
+    }
+  };
+
+  HBDT.initGallery();
+})();
