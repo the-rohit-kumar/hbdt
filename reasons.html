@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 Reasons Why I Love You 💙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="blur-in-start">
+
+  <div id="floating-bg"></div>
+
+  <!-- titik navigasi kecil di atas: halaman 3 dari 4 -->
+  <nav class="page-nav">
+    <a href="index.html"></a>
+    <a href="gallery.html"></a>
+    <a href="reasons.html" class="active"></a>
+    <a href="letter.html"></a>
+  </nav>
+
+  <!-- ================================================================
+       HALAMAN 3 — 10 REASONS WHY I LOVE YOU
+  ================================================================= -->
+  <section id="reasons-page" class="page">
+    <h2 class="reasons-heading">10 reasons why i love you <span class="heart">💙</span></h2>
+    <p class="reasons-sub">tap a photo to see it bigger!</p>
+
+    <!-- ============================================================
+         BARIS FOTO GANTUNG (ala jemuran/clothesline)
+         Klik salah satu foto buat lihat versi lebih besarnya.
+         Masih pakai DUMMY: photos/reason1.jpg s/d reason6.jpg
+         Timpa file-file itu nanti dengan foto asli kamu (nama
+         file harus sama), atau tambah/kurangi jumlah foto dengan
+         menambah/menghapus blok <div class="hang-photo"> di bawah.
+    ============================================================ -->
+    <div class="clothesline-wrap">
+      <div class="clothesline-rope"></div>
+
+      <div class="hanging-photos">
+        <div class="hang-photo" style="--tilt:-6deg; --drop:6px;">
+          <div class="clip clip-pink"></div>
+          <div class="mini-photo-frame frame-pink">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason1.jpg" alt="reason photo 1">
+          </div>
+        </div>
+
+        <div class="hang-photo" style="--tilt:4deg; --drop:18px;">
+          <div class="clip clip-blue"></div>
+          <div class="mini-photo-frame frame-blue">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason2.jpg" alt="reason photo 2">
+          </div>
+        </div>
+
+        <div class="hang-photo" style="--tilt:-3deg; --drop:2px;">
+          <div class="clip clip-lavender"></div>
+          <div class="mini-photo-frame frame-lavender">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason3.jpg" alt="reason photo 3">
+          </div>
+        </div>
+
+        <div class="hang-photo" style="--tilt:5deg; --drop:14px;">
+          <div class="clip clip-pink"></div>
+          <div class="mini-photo-frame frame-pink">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason4.jpg" alt="reason photo 4">
+          </div>
+        </div>
+
+        <div class="hang-photo" style="--tilt:-5deg; --drop:8px;">
+          <div class="clip clip-blue"></div>
+          <div class="mini-photo-frame frame-blue">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason5.jpg" alt="reason photo 5">
+          </div>
+        </div>
+
+        <div class="hang-photo" style="--tilt:3deg; --drop:20px;">
+          <div class="clip clip-lavender"></div>
+          <div class="mini-photo-frame frame-lavender">
+            <!-- ⬇ GANTI FOTO DI SINI -->
+            <img src="photos/reason6.jpg" alt="reason photo 6">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         KONTAINER PASTEL BLUE — isi 10 alasannya
+         -----------------------------------------------------------
+         Edit teksnya langsung di bawah, tiap alasan itu satu <li>.
+         Kontainer ini auto-scroll pelan (lihat js/reasons.js) dan
+         berhenti sebentar begitu disentuh/di-hover/di-scroll manual.
+    ============================================================ -->
+      <div class="reasons-box" id="reasonsBox">
+
+        <!-- ⬇ SATU ALASAN = SATU BARIS <li>. Tinggal ganti teks di bawah
+             dengan alasan versi kamu sendiri (sekarang 10 baris, pas
+             dengan judul halamannya). -->
+        <ol class="reasons-list">
+          <li>Your laugh. It's my favorite sound in the world, and I always want to be the reason behind it.</li>
+          <li>How you take care of everyone around you, even when you know they don't derserve it. You are very kind and empathetic</li>
+          <li>Our late-night talks, when the world goes quiet and it's just the two of us saying everything. It makes me want to stop the time at that moment so that only we are present and the entire world cease to exist </li>
+          <li>How easy and safe everything feels when you're next to me </li>
+          <li>Your stubbornness. You never give up on the things and the people you love, and I'm so lucky to be one of them.</li>
+          <li>The tiny things you remember about me, the ones I'm sure I only ever told you once.</li>
+          <li>How you always motivate me to keep going forwards and always push me towards excelence</li>
+          <li>That you always seem to know what to say, and when the right thing to say is nothing at all.</li>
+          <li>How proud I am to be the one standing next to you. You're the best person I know, and everyone can see it.</li>
+          <li>Ohh did I mention I your irresistible charm that lights up my entire day.</li>
+        </ol>
+      </div>
+
+    <!-- tombol pindah halaman -->
+    <div class="page-buttons">
+      <a href="gallery.html" class="nav-btn secondary">&lt; back</a>
+      <a href="letter.html" class="nav-btn">keep going &lt;3</a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LIGHTBOX — muncul pas foto gantung di klik, buat lihat
+       versi lebih besarnya
+  ============================================================ -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <button class="lightbox-close" id="lightboxClose" aria-label="close">✕</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="enlarged photo">
+  </div>
+
+  <script src="js/script.js"></script>
+  <script src="js/reasons.js"></script>
+</body>
+</html>
