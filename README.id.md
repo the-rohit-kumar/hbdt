@@ -106,7 +106,7 @@ Setelah itu, tiap kali kamu `git push` ke `main`, situsnya otomatis ikut ke-upda
 
 Dua hal yang perlu kamu tahu:
 
-- ⚠️ **Repo dan situsnya bakal publik.** GitHub Pages di akun gratis cuma bisa publish dari repo publik, jadi siapa pun yang punya link-nya bisa lihat foto-foto dan suratnya. Kalau nggak mau keindeks Google, tambahkan `<meta name="robots" content="noindex">` tepat setelah baris `<meta name="viewport" ...>` di keempat file HTML.
+- ⚠️ **Repo dan situsnya bakal publik.** GitHub Pages di akun gratis cuma bisa publish dari repo publik, jadi siapa pun yang punya link-nya bisa lihat foto-foto dan suratnya. Supaya nggak muncul di mesin pencari, keempat halaman sudah dipasangi `<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">` tepat setelah baris `<meta name="viewport" ...>` — **jangan dihapus** kalau mau situsnya tetap nggak terindeks. Ini memblokir Google/Bing plus salinan cache dan image search, tapi siapa pun yang kamu kasih link-nya tetap bisa buka.
 - Load pertama bisa makan waktu 1–2 menit walau tanda centang hijau sudah muncul; coba refresh dulu sebelum panik.
 
 ---

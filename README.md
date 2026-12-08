@@ -106,7 +106,7 @@ After that, every `git push` to `main` re-publishes the site automatically — n
 
 Two things worth knowing:
 
-- ⚠️ **The repo and the site will be public.** GitHub Pages on a free account only publishes from public repos, so anyone who has the link can see the photos and the letter. If you'd rather keep it out of Google, add `<meta name="robots" content="noindex">` right after the `<meta name="viewport" ...>` line in each of the four HTML files.
+- ⚠️ **The repo and the site will be public.** GitHub Pages on a free account only publishes from public repos, so anyone who has the link can see the photos and the letter. To keep it out of search engines, all four pages already ship with `<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">` right after the `<meta name="viewport" ...>` line — **leave that line in place** if you want it to stay unlisted. It blocks Google/Bing and cached/image-search copies, but anyone you send the link to can still open it.
 - The first load can take a minute or two even after the green checkmark appears; give it a refresh before assuming something's broken.
 
 ---
